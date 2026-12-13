@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# Environment / secrets (examples are tracked)
+.env
+.env.*
+!.env.example
+!.env.local.example
+!.env.*.example
+
+# Logs / process files
+*.log
+logs/
+*.pid
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Local databases / caches
+backend/prisma/migrations/dev.db*
+.turbo/
