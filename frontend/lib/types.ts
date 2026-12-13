@@ -117,6 +117,7 @@ export interface AuthConfig {
   googleEnabled: boolean;
   devLoginEnabled: boolean;
   slackEnabled: boolean;
+  demoMode?: boolean;
   demoEmail?: string;
   demoPassword?: string;
 }

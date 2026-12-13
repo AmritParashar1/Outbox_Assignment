@@ -1,6 +1,7 @@
 "use client";
 
 import { StatusBadge } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
 import { displayNameFromEmail, formatBadgeTime, stripHtml } from "@/lib/format";
 import type { EmailRow } from "@/lib/types";
 import clsx from "clsx";
@@ -93,7 +94,7 @@ export function EmailListRow({
             <Trash2 className="h-4 w-4" />
           </button>
         )}
-        {variant === "sent" && email.previewUrl && (
+        {variant === "sent" && email.previewUrl && !DEMO_MODE && (
           <a
             href={email.previewUrl}
             target="_blank"

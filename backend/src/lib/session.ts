@@ -45,7 +45,10 @@ export function verifySessionToken(token: string): SessionUser | null {
 export function sessionCookieOptions() {
   return {
     httpOnly: true,
-    sameSite: "lax" as const,
+    // Production may be split across Vercel (frontend) and Railway/Render
+    // (backend), which are cross-site. SameSite=None + Secure is required for
+    // credentialed cross-origin API calls; local development stays on Lax.
+    sameSite: config.isProduction ? ("none" as const) : ("lax" as const),
     secure: config.isProduction,
     path: "/",
     maxAge: config.jwt.expiresInDays * 24 * 60 * 60 * 1000,

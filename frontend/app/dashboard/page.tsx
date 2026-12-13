@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiError, apiFetch } from "@/lib/api";
+import { ApiError, apiFetch, DEMO_MODE } from "@/lib/api";
 import {
   defaultScheduleValue,
   displayNameFromEmail,
@@ -240,6 +240,12 @@ export default function ComposePage() {
 
   return (
     <div className="relative">
+      {DEMO_MODE && (
+        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
+          Demo mode — scheduling and sending are simulated in your browser. No real emails
+          are sent.
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
         <div className="flex min-w-0 items-center gap-2">
           <button

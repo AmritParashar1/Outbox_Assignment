@@ -1,12 +1,12 @@
 "use client";
 
 import { Brand } from "@/components/brand";
-import { API_URL, ApiError, apiFetch } from "@/lib/api";
+import { API_URL, ApiError, apiFetch, DEMO_MODE } from "@/lib/api";
 import type { AuthConfig } from "@/lib/types";
 import clsx from "clsx";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { toast } from "sonner";
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -130,13 +130,42 @@ function LoginContent() {
     }
   }
 
+  async function handleGoogleLogin(event: MouseEvent<HTMLAnchorElement>) {
+    if (!DEMO_MODE) return;
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await apiFetch("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: config?.demoEmail ?? "demo@reachinbox.ai",
+          password: config?.demoPassword ?? "demo1234",
+        }),
+      });
+      toast.success("Signed in to the demo");
+      router.replace("/dashboard");
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Demo sign-in failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const googleDisabled = config ? !config.googleEnabled : false;
   const isSignup = mode === "signup";
 
   return (
     <div className="relative flex min-h-screen flex-col bg-white">
       <header className="px-6 pt-6 sm:px-8">
-        <Brand />
+        <div className="flex items-center justify-between">
+          <Brand />
+          {DEMO_MODE && (
+            <span className="rounded-full bg-amber-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-700 ring-1 ring-amber-100">
+              Demo · mock data
+            </span>
+          )}
+        </div>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-5 pb-16 pt-6">
@@ -157,6 +186,10 @@ function LoginContent() {
               href={`${API_URL}/api/auth/google`}
               aria-disabled={googleDisabled}
               onClick={(event) => {
+                if (DEMO_MODE) {
+                  void handleGoogleLogin(event);
+                  return;
+                }
                 if (googleDisabled) {
                   event.preventDefault();
                   setError(ERROR_MESSAGES.google_not_configured);

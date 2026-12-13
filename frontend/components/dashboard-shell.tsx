@@ -3,7 +3,7 @@
 import { useAuth } from "@/components/auth-context";
 import { Brand } from "@/components/brand";
 import { Spinner } from "@/components/ui";
-import { API_URL, apiFetch } from "@/lib/api";
+import { API_URL, apiFetch, DEMO_MODE } from "@/lib/api";
 import { formatRelative, initials } from "@/lib/format";
 import type { StatsResponse } from "@/lib/types";
 import clsx from "clsx";
@@ -165,22 +165,31 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           />
         </div>
 
-        <p className="mt-6 px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-gray-400">
-          Tools
-        </p>
-        <a
-          href={`${API_URL}/admin/queues`}
-          target="_blank"
-          rel="noreferrer"
-          className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-900"
-        >
-          <Activity className="h-[18px] w-[18px] text-gray-400" />
-          <span className="flex-1">Queue dashboard</span>
-          <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
-        </a>
+        {!DEMO_MODE && (
+          <>
+            <p className="mt-6 px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-gray-400">
+              Tools
+            </p>
+            <a
+              href={`${API_URL}/admin/queues`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-900"
+            >
+              <Activity className="h-[18px] w-[18px] text-gray-400" />
+              <span className="flex-1">Queue dashboard</span>
+              <ExternalLink className="h-3.5 w-3.5 text-gray-400" />
+            </a>
+          </>
+        )}
       </nav>
 
       <div className="border-t border-gray-100 p-3">
+        {DEMO_MODE && (
+          <div className="mb-2 flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-amber-700">
+            Demo mode · mock data
+          </div>
+        )}
         <div className="rounded-xl border border-gray-100 bg-white p-3">
           <div className="flex items-center justify-between">
             <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400">

@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/components/auth-context";
 import { PageHeader, Spinner } from "@/components/ui";
-import { API_URL, ApiError, apiFetch } from "@/lib/api";
+import { API_URL, ApiError, apiFetch, DEMO_MODE } from "@/lib/api";
 import type { SlackState } from "@/lib/types";
 import clsx from "clsx";
 import {
@@ -86,6 +86,26 @@ function SlackContent() {
   }, [searchParams, router, load, refreshAuth]);
 
   async function handleConnect() {
+    if (DEMO_MODE) {
+      setBusy("connect");
+      try {
+        await apiFetch("/api/slack/webhook", {
+          method: "POST",
+          body: JSON.stringify({ webhookUrl: "https://hooks.slack.com/demo" }),
+        });
+        toast.success("Slack connected (demo)", {
+          description: "Demo mode simulates the OAuth flow in your browser.",
+        });
+        await load();
+        await refreshAuth();
+      } catch (caught) {
+        toast.error(caught instanceof ApiError ? caught.message : "Could not connect Slack.");
+      } finally {
+        setBusy(null);
+      }
+      return;
+    }
+
     if (!status?.oauthEnabled) {
       toast.error("Slack OAuth is not configured on the server.", {
         description: "Set SLACK_CLIENT_ID, SLACK_CLIENT_SECRET and SLACK_REDIRECT_URI in .env.",

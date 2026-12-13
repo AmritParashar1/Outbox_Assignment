@@ -52,6 +52,38 @@ services:
       retries: 20
       start_period: 30s
 
+  app:
+    build: .
+    profiles: ["fullstack"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/reachinbox?schema=public
+      REDIS_URL: redis://redis:6379
+      ELASTICSEARCH_NODE: http://elasticsearch:9200
+      BACKEND_URL: ${PUBLIC_URL:-http://localhost:3000}
+      FRONTEND_URL: ${PUBLIC_URL:-http://localhost:3000}
+      GOOGLE_REDIRECT_URI: ${PUBLIC_URL:-http://localhost:3000}/api/auth/google/callback
+      SLACK_REDIRECT_URI: ${PUBLIC_URL:-http://localhost:3000}/api/slack/callback
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-1234}
+      RUN_MIGRATIONS: "true"
+      SEED_DEMO: ${SEED_DEMO:-false}
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
 volumes:
   postgres-data:
   redis-data:

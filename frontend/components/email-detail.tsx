@@ -1,6 +1,7 @@
 "use client";
 
 import { StatusBadge } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
 import { formatDateTime, stripHtml } from "@/lib/format";
 import type { EmailRow } from "@/lib/types";
 import {
@@ -129,7 +130,7 @@ export function EmailDetailModal({
             {email.attempts ? `${email.attempts} send attempt${email.attempts === 1 ? "" : "s"}` : "No attempts yet"}
           </p>
           <div className="flex items-center gap-2">
-            {variant === "sent" && email.previewUrl && (
+            {variant === "sent" && email.previewUrl && !DEMO_MODE && (
               <a
                 href={email.previewUrl}
                 target="_blank"

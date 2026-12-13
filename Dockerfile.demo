@@ -1,0 +1,28 @@
+# Production build of the frontend-only demo.
+# Mock data lives in the browser (localStorage); no backend, database or Redis.
+# Deploy this image to Railway/Render/Fly and expose port 3000.
+
+FROM node:24-alpine AS build
+WORKDIR /app
+
+COPY . .
+RUN npm ci
+
+ENV NEXT_PUBLIC_DEMO_MODE=true
+ENV NEXT_PUBLIC_API_URL=""
+RUN npm run build -w frontend
+
+FROM node:24-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=3000 \
+    NEXT_PUBLIC_DEMO_MODE=true \
+    NEXT_PUBLIC_API_URL=""
+
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/package-lock.json ./package-lock.json
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/frontend ./frontend
+
+EXPOSE 3000
+CMD ["npm", "run", "start", "-w", "frontend"]

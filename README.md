@@ -54,6 +54,19 @@ The dashboard follows the provided [Figma](https://www.figma.com/design/kOTwGlES
 
 [Watch the 2-minute narrated walkthrough](docs/Outbox-Email-Scheduler-Demo.mp4) — login, compose with **Send Later**, scheduled queue, Elasticsearch search, rate-limited retry details, sent emails and Slack alerts. The recording uses a mocked API backend so it can be produced without Docker; for a real end-to-end recording, run the stack and capture the same flow.
 
+### Host a frontend-only demo (no backend)
+
+The fastest way to publish a clickable demo:
+
+- **Vercel** — import the repo, set **Root Directory** to `frontend`, and add:
+  ```
+  NEXT_PUBLIC_DEMO_MODE=true
+  NEXT_PUBLIC_API_URL=
+  ```
+- **Railway/Render/Fly** — deploy the repo with Dockerfile **`Dockerfile.demo`**, expose port `3000`.
+
+In demo mode the UI runs entirely in the browser with seeded mock data in `localStorage`: login, compose, Send Later, scheduled/sent lists, search, cancellation, Slack test and the demo badge all work. It is clearly labelled **Demo mode · mock data**, does not send real emails, and needs no database or Redis. See [DEPLOYMENT.md](DEPLOYMENT.md#option-0--frontend-only-demo-with-mock-data-easiest-hosted-link).
+
 ---
 
 ## Architecture
